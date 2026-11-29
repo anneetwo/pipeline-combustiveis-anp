@@ -1,0 +1,26 @@
+name: CI
+
+# Em todo push/PR: roda o pipeline completo com a amostra sintética
+# e executa todos os modelos e testes do dbt.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Gerar amostra e carregar camada raw
+        run: |
+          python ingestion/download_anp.py --amostra
+          python ingestion/load_raw.py
+      - name: dbt build (modelos + testes)
+        working-directory: dbt
+        run: dbt build --profiles-dir .

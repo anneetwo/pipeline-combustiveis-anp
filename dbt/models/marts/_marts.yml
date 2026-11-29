@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_precos_coleta
+    description: Fato de coletas de preço. Grão = revenda x produto x data.
+    columns:
+      - name: id_coleta
+        data_tests: [unique, not_null]
+      - name: cnpj_revenda
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_revendas')
+                field: cnpj_revenda
+
+  - name: dim_revendas
+    description: Um registro por posto (CNPJ), com atributos da coleta mais recente.
+    columns:
+      - name: cnpj_revenda
+        data_tests: [unique, not_null]
+
+  - name: mart_preco_medio_mensal_uf
+    description: Preço médio mensal por UF e produto, com mínimo, máximo, desvio e variação mensal.
+    columns:
+      - name: preco_medio
+        data_tests: [not_null]
+
+  - name: mart_ranking_municipios
+    description: Ranking mensal de municípios por preço médio dentro de cada UF (1 = mais barato).
+
+  - name: mart_bandeiras
+    description: Diferença percentual do preço de cada bandeira em relação à média da UF.

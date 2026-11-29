@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw_anp
+    description: Dados brutos do Levantamento de Preços de Combustíveis da ANP, carregados como texto por ingestion/load_raw.py.
+    schema: "{{ 'raw' if target.type == 'duckdb' else 'raw_anp' }}"
+    tables:
+      - name: precos_revenda
+        description: Uma linha por coleta de preço (revenda x produto x data), como publicada pela ANP.
+        loaded_at_field: carregado_em

@@ -1,0 +1,33 @@
+name: Atualização mensal
+
+# Todo dia 5 baixa os dados mais recentes da ANP, roda o pipeline
+# e publica as tabelas finais como artefato do workflow.
+on:
+  schedule:
+    - cron: "0 9 5 * *"
+  workflow_dispatch:
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ingestão (dados reais da ANP)
+        run: |
+          python ingestion/download_anp.py
+          python ingestion/load_raw.py
+      - name: Transformação e testes
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+      - name: Exportar marts
+        run: python ingestion/export_marts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marts-combustiveis
+          path: data/marts/*.csv
+          retention-days: 90

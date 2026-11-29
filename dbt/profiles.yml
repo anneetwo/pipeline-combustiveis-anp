@@ -1,0 +1,15 @@
+# Dois ambientes: DuckDB local (padrão, sem custo) e BigQuery (opcional).
+combustiveis_anp:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/combustiveis.duckdb') }}"
+      threads: 4
+    bigquery:
+      type: bigquery
+      method: oauth            # use `gcloud auth application-default login`
+      project: "{{ env_var('GCP_PROJECT', 'seu-projeto-gcp') }}"
+      dataset: anp
+      location: US
+      threads: 4

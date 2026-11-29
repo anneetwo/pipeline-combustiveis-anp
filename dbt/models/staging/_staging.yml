@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_anp__precos_revenda
+    description: Coletas de preço tipadas e deduplicadas. Grão = revenda x produto x data da coleta.
+    columns:
+      - name: id_coleta
+        description: Chave única (CNPJ | produto | data).
+        data_tests: [unique, not_null]
+      - name: uf
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]
+      - name: produto
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [GASOLINA, GASOLINA ADITIVADA, ETANOL, DIESEL, DIESEL S10, GNV]
+      - name: data_coleta
+        data_tests: [not_null]
+      - name: preco_venda
+        description: Preço de venda ao consumidor (R$ por litro; R$ por m³ no GNV).
+        data_tests: [not_null]
+      - name: cnpj_revenda
+        data_tests: [not_null]
