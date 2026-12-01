@@ -104,10 +104,11 @@ O [sandbox do BigQuery](https://cloud.google.com/bigquery/docs/sandbox) é gratu
 
 ## 📊 Principais achados
 
-<!-- Preencha depois de rodar com os dados reais da ANP. Exemplos de perguntas: -->
-- Qual UF teve a gasolina mais cara e mais barata no último mês?
-- Quanto o preço variou nos últimos 12 meses?
-- Postos de bandeira cobram, em média, quanto a mais que postos de bandeira branca?
+Resultado da execução com os dados reais da ANP (jan/2025 a jun/2026, **1.236.149 coletas** de preço; os 23 testes do dbt passaram):
+
+- ⛽ **Gasolina mais cara em jun/2026:** Roraima (R$ 7,68/L), seguida de Acre (R$ 7,46) e Rondônia (R$ 7,36). **Mais barata:** Minas Gerais (R$ 6,36), Rio Grande do Sul (R$ 6,44) e Distrito Federal (R$ 6,46).
+- 📈 **Em 12 meses (jun/2025 → jun/2026)** a gasolina subiu **6,9%** na média nacional (R$ 6,23 → R$ 6,66). O diesel S10 subiu bem mais: **16,8%** (R$ 6,09 → R$ 7,12). O etanol ficou praticamente estável (+0,6%) e o GNV caiu 2,4%.
+- 🏷️ **Bandeira faz diferença, mas pequena:** em jun/2026, postos de bandeira branca vendiam a gasolina **0,7% abaixo** da média do próprio estado, enquanto Vibra, Ipiranga e Raízen ficavam de 0,4% a 0,6% acima.
 
 Os gráficos estão no [dashboard-combustiveis](https://github.com/anneetwo/dashboard-combustiveis).
 
@@ -122,7 +123,7 @@ Os gráficos estão no [dashboard-combustiveis](https://github.com/anneetwo/dash
 │   ├── models/marts/     # fato, dimensão e agregados
 │   ├── macros/           # macros multi-banco (DuckDB/BigQuery)
 │   └── tests/            # testes de regra de negócio
-├── data/                 # gerado pelo pipeline (fora do git)
+├── data/                 # gerado pelo pipeline (só os marts em CSV ficam no git)
 └── .github/workflows/    # CI e atualização mensal
 ```
 
