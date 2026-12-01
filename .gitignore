@@ -1,6 +1,7 @@
 # Dados baixados e banco local (são gerados pelo pipeline)
 data/raw/*
 data/marts/*
+!data/marts/*.csv
 !data/**/.gitkeep
 *.duckdb
 *.duckdb.wal

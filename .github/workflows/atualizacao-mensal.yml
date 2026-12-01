@@ -1,11 +1,15 @@
 name: Atualização mensal
 
 # Todo dia 5 baixa os dados mais recentes da ANP, roda o pipeline
-# e publica as tabelas finais como artefato do workflow.
+# e publica as tabelas finais (marts) no próprio repositório, em data/marts/,
+# além de guardá-las como artefato do workflow.
 on:
   schedule:
     - cron: "0 9 5 * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   atualizar:
@@ -31,3 +35,10 @@ jobs:
           name: marts-combustiveis
           path: data/marts/*.csv
           retention-days: 90
+      - name: Publicar marts no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/marts/*.csv
+          git diff --cached --quiet || git commit -m "Atualização mensal dos marts (dados reais da ANP)"
+          git push
