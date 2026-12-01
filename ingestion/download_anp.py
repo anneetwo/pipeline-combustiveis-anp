@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import logging
 import random
+import shutil
+import zipfile
 from datetime import date, timedelta
 
 import pandas as pd
@@ -22,26 +24,47 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(
 log = logging.getLogger(__name__)
 
 
+def _baixar(url: str, temp) -> bool:
+    """Baixa url para temp. Devolve False se o arquivo não existir (404)."""
+    log.info("Baixando %s", url)
+    resp = requests.get(url, timeout=300, stream=True)
+    if resp.status_code == 404:
+        return False
+    resp.raise_for_status()
+    with open(temp, "wb") as f:
+        for bloco in resp.iter_content(chunk_size=1 << 20):
+            f.write(bloco)
+    return True
+
+
 def baixar_semestre(ano: int, semestre: int, forcar: bool = False) -> bool:
+    """Baixa o arquivo semestral da ANP.
+
+    A ANP publicava ca-AAAA-SS.csv; a partir de 2025 os arquivos passaram a
+    vir compactados (ca-AAAA-SS.zip). Tentamos o .csv e, se não existir, o .zip.
+    """
     nome = f"ca-{ano}-{semestre:02d}.csv"
     destino = RAW_DIR / nome
     if destino.exists() and not forcar:
         log.info("%s já existe, pulando.", nome)
         return True
 
-    url = f"{ANP_BASE_URL}/{nome}"
-    log.info("Baixando %s", url)
-    resp = requests.get(url, timeout=300, stream=True)
-    if resp.status_code == 404:
+    temp = destino.with_suffix(".part")
+    if _baixar(f"{ANP_BASE_URL}/{nome}", temp):
+        temp.rename(destino)  # só aparece como .csv quando o download terminou
+    elif _baixar(f"{ANP_BASE_URL}/{nome.replace('.csv', '.zip')}", temp):
+        with zipfile.ZipFile(temp) as zf:
+            csvs = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+            if not csvs:
+                raise RuntimeError(f"O zip de {nome} não tem CSV dentro")
+            with zf.open(csvs[0]) as origem, open(destino.with_suffix(".tmp"), "wb") as saida:
+                shutil.copyfileobj(origem, saida)
+        temp.unlink()
+        destino.with_suffix(".tmp").rename(destino)
+    else:
         log.warning("%s ainda não foi publicado pela ANP.", nome)
         return False
-    resp.raise_for_status()
 
-    temp = destino.with_suffix(".part")
-    with open(temp, "wb") as f:
-        for bloco in resp.iter_content(chunk_size=1 << 20):
-            f.write(bloco)
-    temp.rename(destino)  # só aparece como .csv quando o download terminou
     log.info("Salvo em %s (%.1f MB)", destino, destino.stat().st_size / 1e6)
     return True
 
